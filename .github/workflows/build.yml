@@ -1,0 +1,34 @@
+name: Build Hybrid C2
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v1
+        
+      - name: Install Cores and Libs
+        run: |
+          arduino-cli config init
+          arduino-cli config set library.enable_unsafe_install true
+          arduino-cli config add board_manager.additional_urls https://static-cdn.m5stack.com/resource/arduino/package_m5stack_index.json
+          arduino-cli core update-index
+          arduino-cli core install m5stack:esp32
+          arduino-cli lib install "M5StickC"
+          arduino-cli lib install "USBHIDKeyboard"
+          arduino-cli lib install "UniversalTelegramBot"
+          arduino-cli lib install "ArduinoJson@6.21.3"
+          arduino-cli lib install "BleGamepad"
+          
+      - name: Compile Sketch
+        run: |
+          arduino-cli compile --fqbn m5stack:esp32:m5stick-c m5-hybrid.ino --output-dir build
+          
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: build/*.bin
