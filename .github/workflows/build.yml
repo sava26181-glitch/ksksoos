@@ -1,16 +1,23 @@
-name: Build Hybrid C2
-on: [push]
+name: Build M5StickC Firmware
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Install Arduino CLI
         uses: arduino/setup-arduino-cli@v1
-        
-      - name: Install Cores and Libs
+        with:
+          version: latest
+
+      - name: Configure ESP32 board and libraries
         run: |
           arduino-cli config init
           arduino-cli config set library.enable_unsafe_install true
@@ -18,17 +25,17 @@ jobs:
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@2.0.17
           arduino-cli lib install "M5StickC"
-          arduino-cli lib install "UniversalTelegramBot"
           arduino-cli lib install "ArduinoJson@6.21.3"
           arduino-cli lib install --git-url https://github.com/T-vK/ESP32-BLE-Keyboard.git
-          
-      - name: Compile Sketch
+
+      - name: Compile sketch
         run: |
           mkdir -p build
-          arduino-cli compile --fqbn esp32:esp32:esp32:FlashMode=qio,FlashFreq=80,PartitionScheme=huge_app,DebugLevel=none . --output-dir build
-          
-      - name: Upload Artifact
+          arduino-cli compile --fqbn esp32:esp32:m5stick_c --output-dir build ksksoos.ino
+
+      - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
           name: firmware
           path: build/*.bin
+
