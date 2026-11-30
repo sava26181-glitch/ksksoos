@@ -25,7 +25,8 @@ jobs:
           
       - name: Compile Sketch
         run: |
-          arduino-cli compile --fqbn m5stack:esp32:m5stick-c m5-hybrid.ino --output-dir build
+          mkdir -p build
+          arduino-cli compile --fqbn m5stack:esp32:m5stick-c . --output-dir build
           
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
