@@ -18,10 +18,10 @@ jobs:
           arduino-cli core update-index
           arduino-cli core install m5stack:esp32
           arduino-cli lib install "M5StickC"
-          arduino-cli lib install "USBHIDKeyboard"
           arduino-cli lib install "UniversalTelegramBot"
           arduino-cli lib install "ArduinoJson@6.21.3"
           arduino-cli lib install "BleGamepad"
+          arduino-cli lib install --git-url https://github.com/T-vK/ESP32-BLE-Keyboard.git
           
       - name: Compile Sketch
         run: |
