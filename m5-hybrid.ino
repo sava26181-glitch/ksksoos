@@ -1,5 +1,5 @@
 #include <M5StickC.h>
-#include "USBHIDKeyboard.h"
+#include <BleKeyboard.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <UniversalTelegramBot.h>
@@ -17,7 +17,7 @@ Mode currentMode = PC_MODE;
 
 WiFiClientSecure secured_client;
 UniversalTelegramBot bot(botToken, secured_client);
-USBHIDKeyboard Keyboard;
+BleKeyboard bleKeyboard("M5 Keyboard", "Sam", 100);
 int botRequestDelay = 1000;
 unsigned long lastTimeBotRan;
 
@@ -31,9 +31,6 @@ void setup() {
     M5.Lcd.setTextSize(1);
     M5.Lcd.setCursor(0, 10);
     M5.Lcd.println("HYBRID C2 INIT...");
-    
-    USB.begin();
-    Keyboard.begin();
     
     if (!SPIFFS.begin(true)) {
         M5.Lcd.println("SPIFFS Mount Failed");
@@ -82,11 +79,13 @@ void startPCmode() {
     while (WiFi.status() != WL_CONNECTED) { delay(500); M5.Lcd.print("."); }
     M5.Lcd.println("\nWiFi OK");
     
+    bleKeyboard.begin(); // Включаем клавиатуру
     secured_client.setCACert(TELEGRAM_CERTIFICATE_ROOT);
     bot.sendMessage(chatId, "PC C2 ONLINE. Send .txt file or /scripts", "");
 }
 
 void stopPCmode() {
+    bleKeyboard.end(); // Выключаем клавиатуру
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
     M5.Lcd.fillScreen(BLACK);
@@ -160,13 +159,13 @@ void executeDuckyScript(File script) {
         line.trim();
         if (line.length() == 0 || line.startsWith("REM")) continue;
         
-        if (line.startsWith("STRING ")) Keyboard.print(line.substring(7));
+        if (line.startsWith("STRING ")) bleKeyboard.print(line.substring(7));
         else if (line.startsWith("DELAY ")) delay(line.substring(6).toInt());
-        else if (line == "ENTER") Keyboard.write(KEY_RETURN);
+        else if (line == "ENTER") bleKeyboard.write(KEY_RETURN);
         else if (line.startsWith("GUI ")) {
-            Keyboard.press(KEY_LEFT_GUI);
-            Keyboard.press(line.charAt(4));
-            Keyboard.releaseAll();
+            bleKeyboard.press(KEY_LEFT_GUI);
+            bleKeyboard.press(line.charAt(4));
+            bleKeyboard.releaseAll();
         }
         delay(100);
     }
