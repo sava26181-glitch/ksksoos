@@ -20,8 +20,8 @@ jobs:
           arduino-cli lib install "M5StickC"
           arduino-cli lib install "UniversalTelegramBot"
           arduino-cli lib install "ArduinoJson@6.21.3"
-          arduino-cli lib install "BleGamepad"
           arduino-cli lib install --git-url https://github.com/T-vK/ESP32-BLE-Keyboard.git
+          arduino-cli lib install --git-url https://github.com/lemmingDev/ESP32-BLE-Gamepad.git
           
       - name: Compile Sketch
         run: |
