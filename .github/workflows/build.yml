@@ -25,7 +25,7 @@ jobs:
       - name: Compile Sketch
         run: |
           mkdir -p build
-          arduino-cli compile --fqbn esp32:esp32:esp32 . --output-dir build
+          arduino-cli compile --fqbn esp32:esp32:esp32:FlashMode=qio,FlashFreq=80,PartitionScheme=huge_app,DebugLevel=none . --output-dir build
           
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
